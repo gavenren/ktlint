@@ -220,4 +220,23 @@ class FunctionExpressionBodyRuleTest {
                 LintViolation(4, 20, "Function body should be replaced with body expression"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a function body containing a throw expression only, preceded by an EOL comment, then do not move the body expression into the EOL comment`() {
+        val code =
+            """
+            fun foo() // some comment
+            {
+                throw IllegalStateException()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() // some comment
+            : Unit = throw IllegalStateException()
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(2, 1, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
 }

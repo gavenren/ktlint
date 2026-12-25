@@ -6,6 +6,7 @@ import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import com.intellij.psi.tree.IElementType
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
@@ -122,9 +123,10 @@ public class FunctionExpressionBodyRule :
             ?.let { throwNode ->
                 emit(startOffset, "Function body should be replaced with body expression") {
                     parent!!.let { parent ->
-                        // Remove whitespace before block
+                        // Remove whitespace before block, but keep the newline after an EOL comment as otherwise the body expression becomes
+                        // part of that comment
                         prevSibling
-                            .takeIf { it.isWhiteSpace }
+                            .takeIf { it.isWhiteSpace && it?.prevSibling?.elementType != EOL_COMMENT }
                             ?.remove()
                         if (parent.findChildByType(TYPE_REFERENCE) == null) {
                             // Insert Unit as return type as otherwise a compilation error results
