@@ -1289,4 +1289,19 @@ class ArgumentListWrappingRuleTest {
                 LintViolation(4, 38, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an EOL comment before the opening parenthesis then do not move the parenthesis into the EOL comment`() {
+        val code =
+            """
+            @Bar // some comment
+            (
+                1,
+            )
+            val foo = "foo"
+            """.trimIndent()
+        argumentListWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 1, "Unnecessary newline before '('")
+            .doesNotChangeOriginalCode()
+    }
 }

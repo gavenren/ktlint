@@ -169,4 +169,16 @@ class SpacingAroundAngleBracketsRuleTest {
             .hasLintViolations(LintViolation(1, 20, "Unexpected spacing after '<'"), LintViolation(1, 30, "Unexpected spacing before '>'"))
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an EOL comment before the opening angle bracket then do not move the angle bracket into the EOL comment`() {
+        val code =
+            """
+            val foo: List // some comment
+            <String> = bar()
+            """.trimIndent()
+        spacingAroundAngleBracketsRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 30, "Unexpected spacing before '<'")
+            .doesNotChangeOriginalCode()
+    }
 }

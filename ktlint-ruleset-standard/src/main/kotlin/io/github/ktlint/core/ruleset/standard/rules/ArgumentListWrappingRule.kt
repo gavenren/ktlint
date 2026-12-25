@@ -5,6 +5,7 @@ import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BINARY_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLLECTION_LITERAL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
@@ -171,8 +172,14 @@ public class ArgumentListWrappingRule :
                     .prevLeaf
                     ?.let { prevLeaf ->
                         if (prevLeaf.isWhiteSpaceWithNewline) {
-                            emit(child.startOffset, errorMessage(child)) {
-                                prevLeaf.psi.delete()
+                            if (prevLeaf.prevLeaf?.elementType == EOL_COMMENT) {
+                                // Removing the newline after an EOL comment would move the parenthesis into that comment, so it can not be
+                                // autocorrected
+                                emit(child.startOffset, errorMessage(child))
+                            } else {
+                                emit(child.startOffset, errorMessage(child)) {
+                                    prevLeaf.psi.delete()
+                                }
                             }
                         }
                     }

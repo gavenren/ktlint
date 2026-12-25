@@ -734,4 +734,18 @@ class ParameterListWrappingRuleTest {
             .hasLintViolations(LintViolation(4, 8, "Parameter list should not be preceded by a comment", false))
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an EOL comment before the opening parenthesis then do not move the parenthesis into the EOL comment`() {
+        val code =
+            """
+            class Foo // some comment
+            (
+                val bar: Int,
+            )
+            """.trimIndent()
+        parameterListWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 1, "Unnecessary newline before '('")
+            .doesNotChangeOriginalCode()
+    }
 }
